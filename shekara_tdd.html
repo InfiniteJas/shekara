@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shekara — Technical Design Document</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAFAF8;
+  --bg-card: #FFFFFF;
+  --bg-code: #F4F3F0;
+  --bg-accent: #1A1A18;
+  --text: #1A1A18;
+  --text-secondary: #6B6B63;
+  --text-tertiary: #9C9C94;
+  --border: #E8E7E3;
+  --border-strong: #D1D0CC;
+  --accent: #2D5BFF;
+  --accent-soft: #EEF2FF;
+  --green: #1B7D46;
+  --green-bg: #E8F5EC;
+  --yellow: #9A7400;
+  --yellow-bg: #FFF8E1;
+  --orange: #C75300;
+  --orange-bg: #FFF0E6;
+  --red: #C62828;
+  --red-bg: #FFEAEA;
+  --purple: #5B3DC7;
+  --purple-bg: #F0ECFF;
+  --tier-c: #22863A;
+  --tier-c-bg: #DCFFE4;
+  --tier-b: #B08600;
+  --tier-b-bg: #FFF5CC;
+  --tier-a: #CF4F00;
+  --tier-a-bg: #FFE8D4;
+  --tier-s: #8B2FC9;
+  --tier-s-bg: #F3E8FF;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'DM Mono', 'SF Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Cover ─── */
+.cover {
+  background: var(--bg-accent);
+  color: #fff;
+  padding: 80px 0 60px;
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(45,91,255,0.15) 0%, transparent 70%);
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  bottom: -30%;
+  left: -10%;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139,47,201,0.1) 0%, transparent 70%);
+}
+.cover-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 40px;
+  position: relative;
+  z-index: 1;
+}
+.cover-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 6px 14px;
+  border-radius: 4px;
+  margin-bottom: 32px;
+}
+.cover h1 {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin-bottom: 16px;
+}
+.cover h1 em {
+  font-style: italic;
+  color: rgba(255,255,255,0.6);
+}
+.cover-sub {
+  font-size: 18px;
+  color: rgba(255,255,255,0.55);
+  max-width: 540px;
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+.cover-meta {
+  display: flex;
+  gap: 32px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+}
+.cover-meta span { display: flex; align-items: center; gap: 6px; }
+
+/* ─── Layout ─── */
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* ─── Sections ─── */
+section {
+  padding: 56px 0;
+  border-bottom: 1px solid var(--border);
+}
+section:last-of-type { border-bottom: none; }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 12px;
+}
+
+h2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-bottom: 24px;
+  letter-spacing: -0.5px;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  margin-top: 32px;
+}
+
+h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  margin-top: 24px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+p { margin-bottom: 16px; }
+p:last-child { margin-bottom: 0; }
+
+/* ─── Cards ─── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  margin: 20px 0;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0;
+}
+.card-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.card-sm {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+}
+.card-sm h5 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.card-sm p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ─── Tier badges ─── */
+.tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+}
+.tier-c { background: var(--tier-c-bg); color: var(--tier-c); }
+.tier-b { background: var(--tier-b-bg); color: var(--tier-b); }
+.tier-a { background: var(--tier-a-bg); color: var(--tier-a); }
+.tier-s { background: var(--tier-s-bg); color: var(--tier-s); }
+
+/* ─── Tables ─── */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 14px;
+}
+th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  padding: 10px 16px;
+  border-bottom: 2px solid var(--border);
+}
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+
+/* ─── Code ─── */
+code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--bg-code);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+pre {
+  background: var(--bg-accent);
+  color: #E8E7E3;
+  border-radius: 10px;
+  padding: 20px 24px;
+  overflow-x: auto;
+  margin: 16px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+.code-comment { color: #6B7280; }
+.code-keyword { color: #818CF8; }
+.code-string { color: #86EFAC; }
+.code-type { color: #67E8F9; }
+
+/* ─── Callouts ─── */
+.callout {
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin: 20px 0;
+  font-size: 14px;
+}
+.callout-info { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+.callout-warn { background: var(--yellow-bg); border-left: 3px solid var(--yellow); }
+.callout-danger { background: var(--red-bg); border-left: 3px solid var(--red); }
+.callout strong { display: block; margin-bottom: 4px; }
+
+/* ─── Diagrams (ASCII-style in pre blocks) ─── */
+.diagram-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px;
+  margin: 24px 0;
+  overflow-x: auto;
+}
+.diagram-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 16px;
+}
+
+/* ─── Flow items ─── */
+.flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 24px 0;
+}
+.flow-step {
+  flex: 1;
+  padding: 16px 20px;
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.flow-step:first-child { border-radius: 10px 0 0 10px; }
+.flow-step:last-child { border-radius: 0 10px 10px 0; }
+.flow-step + .flow-step { border-left: none; }
+.flow-step-num {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.flow-step h5 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.flow-step p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* ─── Tag list ─── */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.tag {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--bg-code);
+  color: var(--text-secondary);
+}
+
+/* ─── Risk matrix ─── */
+.risk-matrix {
+  display: grid;
+  grid-template-columns: 100px repeat(4, 1fr);
+  gap: 4px;
+  margin: 24px 0;
+  font-size: 12px;
+}
+.risk-cell {
+  padding: 10px 8px;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.risk-header {
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.risk-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+
+/* ─── TOC ─── */
+.toc {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin: 32px 0;
+}
+.toc-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 16px;
+}
+.toc ol {
+  list-style: none;
+  counter-reset: toc;
+}
+.toc li {
+  counter-increment: toc;
+  padding: 6px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.toc li:last-child { border-bottom: none; }
+.toc li::before {
+  content: counter(toc, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-right: 12px;
+}
+.toc a {
+  color: var(--text);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--accent); }
+
+/* ─── Separator ─── */
+.sep {
+  height: 1px;
+  background: var(--border);
+  margin: 40px 0;
+}
+
+/* ─── Inline highlight ─── */
+.hl {
+  background: linear-gradient(to top, rgba(45,91,255,0.12) 40%, transparent 40%);
+  padding: 0 2px;
+}
+
+/* ─── Footer ─── */
+footer {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+/* ─── Architecture SVG ─── */
+.arch-svg {
+  width: 100%;
+  margin: 24px 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════ COVER ════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-inner">
+    <div class="cover-badge">Technical Design Document</div>
+    <h1>Shekara <em>— where AI agents meet their boundaries</em></h1>
+    <p class="cover-sub">A security-first AI agent framework with risk-scored authorization, multi-agent scope isolation, and full audit transparency. Built with Auth0 Token Vault.</p>
+    <div class="cover-meta">
+      <span>v1.0</span>
+      <span>Authorized to Act Hackathon</span>
+      <span>Auth0 for AI Agents</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ════════════════════════════════════════ TOC ════════════════════════════════════════ -->
+<div class="toc" style="margin-top: 40px;">
+  <div class="toc-title">Contents</div>
+  <ol>
+    <li><a href="#overview">Executive overview</a></li>
+    <li><a href="#problem">Problem statement</a></li>
+    <li><a href="#risk-model">Shekara risk model</a></li>
+    <li><a href="#architecture">System architecture</a></li>
+    <li><a href="#multi-agent">Multi-agent design</a></li>
+    <li><a href="#token-vault">Token Vault integration</a></li>
+    <li><a href="#auth-flows">Authorization flows per tier</a></li>
+    <li><a href="#tools">Tool inventory</a></li>
+    <li><a href="#owasp">OWASP LLM Top 10 mitigations</a></li>
+    <li><a href="#frontend">Frontend architecture</a></li>
+    <li><a href="#data-model">Data model &amp; audit trail</a></li>
+    <li><a href="#stack">Technology stack</a></li>
+    <li><a href="#risks">Project risks &amp; mitigations</a></li>
+  </ol>
+</div>
+
+<!-- ════════════════════════════════════════ 01 OVERVIEW ════════════════════════════════════════ -->
+<section id="overview">
+  <div class="section-label">01</div>
+  <h2>Executive overview</h2>
+  <p>Shekara is an AI agent framework that enforces <span class="hl">graduated, risk-scored authorization</span> for every action an agent takes on behalf of a user. Instead of giving agents flat, all-or-nothing access to external APIs, Shekara classifies each action along two dimensions — action severity and context sensitivity — producing a composite risk score that maps to one of four authorization tiers.</p>
+  <p>The framework is built on top of <strong>Auth0 Token Vault</strong>, which handles OAuth token lifecycle (acquisition, storage, refresh, exchange) for external services like Google, GitHub, and Slack. Shekara adds three layers on top: a risk classification engine, a multi-agent architecture with scope-isolated sub-agents, and a real-time audit dashboard that gives users full visibility into what their agent does and why.</p>
+
+  <div class="card-grid" style="margin-top: 28px;">
+    <div class="card-sm">
+      <h5>For users</h5>
+      <p>Full control and visibility. Every agent action is classified, logged, and requires the appropriate level of approval. Revoke any connection instantly.</p>
+    </div>
+    <div class="card-sm">
+      <h5>For developers</h5>
+      <p>A reusable pattern for building secure AI agents. Risk classification, scope isolation, and consent flows as composable building blocks.</p>
+    </div>
+    <div class="card-sm">
+      <h5>For the Auth0 ecosystem</h5>
+      <p>Demonstrates Token Vault, step-up auth, and CIBA in a production-aware architecture. Surfaces actionable feedback on pain points.</p>
+    </div>
+    <div class="card-sm">
+      <h5>For the AI industry</h5>
+      <p>A reference implementation addressing OWASP Top 10 for LLM Applications risks in the context of agentic tool calling.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 02 PROBLEM ════════════════════════════════════════ -->
+<section id="problem">
+  <div class="section-label">02</div>
+  <h2>Problem statement</h2>
+  <p>Current AI agent architectures treat authorization as a binary gate: either the agent has access or it doesn't. This creates two failure modes that are equally dangerous.</p>
+
+  <div class="card-grid" style="margin-top: 20px;">
+    <div class="card-sm" style="border-left: 3px solid var(--red);">
+      <h5>Over-permissioned agents</h5>
+      <p>Agents get broad OAuth scopes at setup and retain them for all operations. A read query and a bulk delete use the same token with the same permissions. One prompt injection away from catastrophic action.</p>
+    </div>
+    <div class="card-sm" style="border-left: 3px solid var(--yellow);">
+      <h5>Over-restricted agents</h5>
+      <p>To mitigate the first failure, developers strip permissions down. Agents become useless — they can't actually do what users need. Users disable security features out of frustration.</p>
+    </div>
+  </div>
+
+  <h3>Missing primitives</h3>
+  <p>The root cause is the absence of several architectural primitives that Shekara introduces:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Missing primitive</th>
+        <th>Consequence</th>
+        <th>Shekara's answer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Action risk classification</td>
+        <td>All actions treated equally</td>
+        <td>Two-dimensional risk scoring engine</td>
+      </tr>
+      <tr>
+        <td>Graduated consent</td>
+        <td>Binary allow/deny UX</td>
+        <td>Four-tier consent model (C → B → A → S)</td>
+      </tr>
+      <tr>
+        <td>Scope isolation per agent</td>
+        <td>Single token with max scopes</td>
+        <td>Sub-agents with separate Token Vault configs</td>
+      </tr>
+      <tr>
+        <td>Intent preview</td>
+        <td>Users don't know what agent will do</td>
+        <td>Structured previews before MEDIUM+ actions</td>
+      </tr>
+      <tr>
+        <td>Action audit trail</td>
+        <td>No visibility into agent behavior</td>
+        <td>Real-time log with risk classification</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════ 03 RISK MODEL ════════════════════════════════════════ -->
+<section id="risk-model">
+  <div class="section-label">03</div>
+  <h2>Shekara risk model</h2>
+  <p>The core innovation of Shekara is a <strong>two-dimensional risk scoring</strong> system that produces a composite score determining the authorization tier for every agent action.</p>
+
+  <div class="callout callout-info">
+    <strong>Risk Score = Action Severity × Context Multiplier</strong>
+    The score is computed before every tool call. The resulting tier determines which authorization flow is triggered. Tiers can only be <em>elevated</em>, never reduced — the system fails safe.
+  </div>
+
+  <h3>Dimension 1: Action severity</h3>
+  <p>What the agent is doing, irrespective of context. Scored from 1 (read) to 5 (bulk/irreversible).</p>
+
+  <table>
+    <thead>
+      <tr><th>Level</th><th>Severity</th><th>Score</th><th>Examples</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Read</strong></td><td>Observe data, no side effects</td><td>1</td><td>List repos, search emails, view calendar</td></tr>
+      <tr><td><strong>Write</strong></td><td>Create new data</td><td>2</td><td>Create issue, create calendar event, create draft</td></tr>
+      <tr><td><strong>Modify</strong></td><td>Change existing data</td><td>3</td><td>Update issue labels, edit event, rename repo</td></tr>
+      <tr><td><strong>Delete / Send</strong></td><td>Remove data or external communication</td><td>4</td><td>Delete issue, send email, close PR, post in channel</td></tr>
+      <tr><td><strong>Bulk / Irreversible</strong></td><td>Mass operations or permanent actions</td><td>5</td><td>Delete repo, merge to main, bulk email, archive channel</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Dimension 2: Context multiplier</h3>
+  <p>How sensitive the context of the action is. Multiplied against severity to produce the final risk score.</p>
+
+  <table>
+    <thead>
+      <tr><th>Context</th><th>Multiplier</th><th>Triggers</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Single, non-sensitive</strong></td><td>×1.0</td><td>Standard action on non-sensitive resource</td></tr>
+      <tr><td><strong>Sensitive data involved</strong></td><td>×1.5</td><td>PII in content, financial data, health info, credentials in view</td></tr>
+      <tr><td><strong>Cross-service chain</strong></td><td>×2.0</td><td>Action result from one service feeds into another (read email → create issue)</td></tr>
+      <tr><td><strong>Bulk / chained operations</strong></td><td>×2.5</td><td>Multiple instances of same action, or 3+ services in sequence</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Tier mapping</h3>
+  <p>The composite risk score maps to one of four authorization tiers:</p>
+
+  <div class="card" style="padding: 20px 28px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Risk score range</th>
+          <th>Auth method</th>
+          <th>User experience</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tier tier-c">Tier C</span></td>
+          <td>1.0 – 2.0</td>
+          <td>Token Vault (silent)</td>
+          <td>Seamless — no interruption. Action logged to audit trail.</td>
+        </tr>
+        <tr>
+          <td><span class="tier tier-b">Tier B</span></td>
+          <td>2.5 – 4.0</td>
+          <td>Token Vault + inline consent</td>
+          <td>Intent preview card appears in chat. User approves/modifies/cancels.</td>
+        </tr>
+        <tr>
+          <td><span class="tier tier-a">Tier A</span></td>
+          <td>4.5 – 8.0</td>
+          <td>Token Vault + step-up auth</td>
+          <td>Full re-authentication via Auth0 step-up. Scope elevation if needed.</td>
+        </tr>
+        <tr>
+          <td><span class="tier tier-s">Tier S</span></td>
+          <td>8.5+</td>
+          <td>Token Vault + CIBA (async)</td>
+          <td>Push notification to separate device. Async approval with RAR context.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Full risk matrix</h3>
+  <p>Visual mapping of action severity vs. context multiplier to authorization tiers:</p>
+
+  <div class="risk-matrix">
+    <div class="risk-header"></div>
+    <div class="risk-header">×1.0 Single</div>
+    <div class="risk-header">×1.5 Sensitive</div>
+    <div class="risk-header">×2.0 Cross-svc</div>
+    <div class="risk-header">×2.5 Bulk</div>
+
+    <div class="risk-label">5 — Bulk/irrev</div>
+    <div class="risk-cell" style="background:var(--tier-a-bg);color:var(--tier-a);">5.0 — A</div>
+    <div class="risk-cell" style="background:var(--tier-a-bg);color:var(--tier-a);">7.5 — A</div>
+    <div class="risk-cell" style="background:var(--tier-s-bg);color:var(--tier-s);">10.0 — S</div>
+    <div class="risk-cell" style="background:var(--tier-s-bg);color:var(--tier-s);">12.5 — S</div>
+
+    <div class="risk-label">4 — Delete/Send</div>
+    <div class="risk-cell" style="background:var(--tier-b-bg);color:var(--tier-b);">4.0 — B</div>
+    <div class="risk-cell" style="background:var(--tier-a-bg);color:var(--tier-a);">6.0 — A</div>
+    <div class="risk-cell" style="background:var(--tier-s-bg);color:var(--tier-s);">8.0 — A</div>
+    <div class="risk-cell" style="background:var(--tier-s-bg);color:var(--tier-s);">10.0 — S</div>
+
+    <div class="risk-label">3 — Modify</div>
+    <div class="risk-cell" style="background:var(--tier-b-bg);color:var(--tier-b);">3.0 — B</div>
+    <div class="risk-cell" style="background:var(--tier-b-bg);color:var(--tier-b);">4.5 — B</div>
+    <div class="risk-cell" style="background:var(--tier-a-bg);color:var(--tier-a);">6.0 — A</div>
+    <div class="risk-cell" style="background:var(--tier-a-bg);color:var(--tier-a);">7.5 — A</div>
+
+    <div class="risk-label">2 — Write</div>
+    <div class="risk-cell" style="background:var(--tier-c-bg);color:var(--tier-c);">2.0 — C</div>
+    <div class="risk-cell" style="background:var(--tier-b-bg);color:var(--tier-b);">3.0 — B</div>
+    <div class="risk-cell" style="background:var(--tier-b-bg);color:var(--tier-b);">4.0 — B</div>
+    <div class="risk-cell" style="background:var(--tier-a-bg);color:var(--tier-a);">5.0 — A</div>
+
+    <div class="risk-label">1 — Read</div>
+    <div class="risk-cell" style="background:var(--tier-c-bg);color:var(--tier-c);">1.0 — C</div>
+    <div class="risk-cell" style="background:var(--tier-c-bg);color:var(--tier-c);">1.5 — C</div>
+    <div class="risk-cell" style="background:var(--tier-c-bg);color:var(--tier-c);">2.0 — C</div>
+    <div class="risk-cell" style="background:var(--tier-b-bg);color:var(--tier-b);">2.5 — B</div>
+  </div>
+
+  <h3>Escalation rules</h3>
+  <div class="callout callout-warn">
+    <strong>Fail-safe principle</strong>
+    Tiers can only be <em>elevated</em>, never reduced. If the risk engine cannot classify an action within 2 seconds, it defaults to Tier A (step-up). If CIBA is unavailable, Tier S falls back to Tier A. If step-up auth fails, the action is blocked entirely.
+  </div>
+
+  <p>Additional escalation triggers beyond the base score:</p>
+  <table>
+    <thead><tr><th>Trigger</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td>Agent hallucination confidence &lt; 0.7</td><td>Tier elevated by +1</td></tr>
+      <tr><td>First time using a specific tool</td><td>Minimum Tier B (inline consent)</td></tr>
+      <tr><td>Action on public-facing resource</td><td>Context multiplier +0.5</td></tr>
+      <tr><td>Rate limit: &gt;5 actions in 60 seconds</td><td>Minimum Tier A (step-up)</td></tr>
+      <tr><td>Target resource owned by another user</td><td>Context multiplier ×2.0</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════ 04 ARCHITECTURE ════════════════════════════════════════ -->
+<section id="architecture">
+  <div class="section-label">04</div>
+  <h2>System architecture</h2>
+
+  <div class="diagram-container">
+    <div class="diagram-label">High-level architecture</div>
+<pre style="background: transparent; color: var(--text); padding: 0; font-size: 12px; line-height: 1.5;"><code>┌─────────────────────────────────────────────────────────────┐
+│                     FRONTEND (Next.js)                      │
+│                                                             │
+│  ┌─────────────┐   ┌──────────────┐   ┌─────────────────┐  │
+│  │   Chat UI   │   │  Permission  │   │   Audit Trail   │  │
+│  │  + Intent   │   │  Dashboard   │   │     Viewer      │  │
+│  │  Preview    │   │  + Revoke    │   │   + Filters     │  │
+│  │  + Consent  │   │              │   │                 │  │
+│  └──────┬──────┘   └──────┬───────┘   └───────┬─────────┘  │
+│         │                 │                    │            │
+│  ┌──────┴─────────────────┴────────────────────┴─────────┐  │
+│  │        Auth0 Universal Login + Session (NextAuth)      │  │
+│  └────────────────────────┬──────────────────────────────┘  │
+└───────────────────────────┼─────────────────────────────────┘
+                            │  REST / WebSocket
+┌───────────────────────────┼─────────────────────────────────┐
+│                    BACKEND│(FastAPI + LangGraph)             │
+│                           │                                 │
+│  ┌────────────────────────▼──────────────────────────────┐  │
+│  │              Coordinator Agent (LangGraph)             │  │
+│  │   Receives user request → classifies risk → routes    │  │
+│  └──┬──────────────┬───────────────┬──────────────┬──────┘  │
+│     │              │               │              │         │
+│  ┌──▼────┐   ┌─────▼─────┐  ┌─────▼─────┐  ┌────▼──────┐  │
+│  │Reader │   │  Writer   │  │   Admin   │  │  Risk     │  │
+│  │Agent  │   │  Agent    │  │   Agent   │  │  Engine   │  │
+│  │       │   │           │  │           │  │           │  │
+│  │read   │   │read+write │  │full scope │  │score()    │  │
+│  │scopes │   │scopes     │  │           │  │classify() │  │
+│  │only   │   │+step-up   │  │+CIBA req  │  │escalate() │  │
+│  └──┬────┘   └─────┬─────┘  └─────┬─────┘  └───────────┘  │
+│     │              │               │                        │
+│  ┌──┴──────────────┴───────────────┴─────────────────────┐  │
+│  │              Auth0 Token Vault (SDK)                   │  │
+│  │  ┌───────────┐  ┌──────────┐  ┌────────────────────┐  │  │
+│  │  │Token      │  │Step-Up   │  │CIBA Async          │  │  │
+│  │  │Exchange   │  │Auth      │  │Authorization       │  │  │
+│  │  └───────────┘  └──────────┘  └────────────────────┘  │  │
+│  └──┬──────────────┬───────────────┬─────────────────────┘  │
+│     │              │               │                        │
+│  ┌──▼────┐   ┌─────▼─────┐  ┌─────▼─────┐                  │
+│  │Google │   │  GitHub   │  │  Slack    │   ← External APIs │
+│  │Gmail  │   │  Repos    │  │  Channels │                  │
+│  │Cal    │   │  Issues   │  │  Messages │                  │
+│  └───────┘   └───────────┘  └───────────┘                  │
+│                                                             │
+│  ┌──────────────────────────────────────────────────────┐   │
+│  │              Audit Logger (every tool call)           │   │
+│  │  timestamp | tool | tier | scopes | result | user_ok │   │
+│  └──────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────┘</code></pre>
+  </div>
+
+  <h3>Request lifecycle</h3>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-step-num">01</div>
+      <h5>User message</h5>
+      <p>Natural language request in chat UI</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">02</div>
+      <h5>Coordinator</h5>
+      <p>LLM plans action, identifies tool + params</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">03</div>
+      <h5>Risk engine</h5>
+      <p>Scores action severity × context → tier</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">04</div>
+      <h5>Auth gate</h5>
+      <p>Tier determines auth flow (silent → CIBA)</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">05</div>
+      <h5>Execute + log</h5>
+      <p>Sub-agent calls API, result logged to audit</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 05 MULTI-AGENT ════════════════════════════════════════ -->
+<section id="multi-agent">
+  <div class="section-label">05</div>
+  <h2>Multi-agent design</h2>
+  <p>Shekara uses <strong>scope-isolated sub-agents</strong> — each agent type has its own Token Vault configuration with different OAuth scopes. This is not cosmetic separation; each agent literally cannot perform actions outside its scope because it doesn't have the tokens for them.</p>
+
+  <div class="card-grid-3">
+    <div class="card-sm" style="border-top: 3px solid var(--tier-c);">
+      <h5>Reader agent</h5>
+      <div class="tier tier-c" style="margin-bottom: 8px;">Tier C actions</div>
+      <p>Read-only scopes. Cannot write, modify, or delete. Handles: list repos, search emails, view calendar, list channels.</p>
+      <div class="tags">
+        <span class="tag">gmail.readonly</span>
+        <span class="tag">calendar.readonly</span>
+        <span class="tag">repo:read</span>
+      </div>
+    </div>
+    <div class="card-sm" style="border-top: 3px solid var(--tier-b);">
+      <h5>Writer agent</h5>
+      <div class="tier tier-b" style="margin-bottom: 8px;">Tier B–A actions</div>
+      <p>Read + write scopes. Step-up auth required per action. Handles: create issues, send emails, create events.</p>
+      <div class="tags">
+        <span class="tag">gmail.send</span>
+        <span class="tag">calendar.events</span>
+        <span class="tag">repo:write</span>
+      </div>
+    </div>
+    <div class="card-sm" style="border-top: 3px solid var(--tier-s);">
+      <h5>Admin agent</h5>
+      <div class="tier tier-s" style="margin-bottom: 8px;">Tier A–S actions</div>
+      <p>Full scopes. CIBA required. Handles: delete repos, merge PRs, bulk operations, irreversible actions.</p>
+      <div class="tags">
+        <span class="tag">delete_repo</span>
+        <span class="tag">admin:org</span>
+        <span class="tag">gmail.modify</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Coordinator agent</h3>
+  <p>The coordinator is a LangGraph agent that receives user requests and orchestrates sub-agents. It does not have direct access to any external API. Its responsibilities:</p>
+
+  <table>
+    <thead><tr><th>Responsibility</th><th>Implementation</th></tr></thead>
+    <tbody>
+      <tr><td>Parse user intent</td><td>LLM tool selection with structured output</td></tr>
+      <tr><td>Identify required tools</td><td>Maps intent to tool name + parameters</td></tr>
+      <tr><td>Call risk engine</td><td><code>risk_engine.classify(tool, params, context)</code></td></tr>
+      <tr><td>Route to sub-agent</td><td>Based on tier: C → Reader, B/A → Writer, S → Admin</td></tr>
+      <tr><td>Generate intent preview</td><td>For Tier B+, creates structured preview before execution</td></tr>
+      <tr><td>Handle auth interrupts</td><td>Pauses execution when step-up or CIBA is needed</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════ 06 TOKEN VAULT ════════════════════════════════════════ -->
+<section id="token-vault">
+  <div class="section-label">06</div>
+  <h2>Token Vault integration</h2>
+  <p>Each sub-agent has its own Token Vault configuration. This means different OAuth scopes per agent, enforced at the token level — not just at the application level.</p>
+
+  <h3>Token Vault configurations</h3>
+
+  <pre><code><span class="code-comment"># Reader agent — read-only scopes</span>
+<span class="code-keyword">with</span>_google_read = auth0_ai.with_token_vault(
+    connection=<span class="code-string">"google-oauth2"</span>,
+    scopes=[
+        <span class="code-string">"openid"</span>,
+        <span class="code-string">"https://www.googleapis.com/auth/gmail.readonly"</span>,
+        <span class="code-string">"https://www.googleapis.com/auth/calendar.readonly"</span>,
+    ],
+)
+
+<span class="code-comment"># Writer agent — read + write scopes</span>
+<span class="code-keyword">with</span>_google_write = auth0_ai.with_token_vault(
+    connection=<span class="code-string">"google-oauth2"</span>,
+    scopes=[
+        <span class="code-string">"openid"</span>,
+        <span class="code-string">"https://www.googleapis.com/auth/gmail.send"</span>,
+        <span class="code-string">"https://www.googleapis.com/auth/calendar.events"</span>,
+    ],
+)
+
+<span class="code-comment"># GitHub — scopes set in GitHub App config, not Token Vault</span>
+<span class="code-keyword">with</span>_github = auth0_ai.with_token_vault(
+    connection=<span class="code-string">"github"</span>,
+    scopes=[],  <span class="code-comment"># GitHub uses fine-grained app permissions</span>
+)</code></pre>
+
+  <h3>Token exchange flow</h3>
+  <div class="flow">
+    <div class="flow-step">
+      <div class="flow-step-num">01</div>
+      <h5>Auth0 session</h5>
+      <p>User logged in via Universal Login. Session holds refresh token.</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">02</div>
+      <h5>Token exchange</h5>
+      <p>SDK exchanges Auth0 refresh token for external provider's access token via Token Vault.</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">03</div>
+      <h5>Scoped token</h5>
+      <p>External token has only the scopes specified in the sub-agent's config.</p>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">04</div>
+      <h5>API call</h5>
+      <p>Sub-agent uses scoped token. Cannot exceed its permissions.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-info">
+    <strong>Key architectural decision</strong>
+    Each sub-agent's Token Vault <code>with_token_vault()</code> call specifies different scopes. Even if the Writer agent's code tried to call a read-only endpoint, it would succeed — but it cannot call a delete endpoint because its token lacks that scope. The Admin agent's token is only obtained after CIBA approval, never cached.
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 07 AUTH FLOWS ════════════════════════════════════════ -->
+<section id="auth-flows">
+  <div class="section-label">07</div>
+  <h2>Authorization flows per tier</h2>
+
+  <h3><span class="tier tier-c">Tier C</span> — Silent execution</h3>
+  <p>Low-risk read operations. Token Vault returns cached token. No user interaction. Action is logged to audit trail silently.</p>
+  <pre><code><span class="code-comment"># Tier C: No interruption, token from cache</span>
+access_token = get_access_token_from_token_vault()
+result = gmail_api.list_messages(token=access_token, query=user_query)
+audit_logger.log(tool=<span class="code-string">"gmail_search"</span>, tier=<span class="code-string">"C"</span>, result=<span class="code-string">"success"</span>)</code></pre>
+
+  <h3><span class="tier tier-b">Tier B</span> — Inline consent</h3>
+  <p>Medium-risk write operations. Agent generates a structured intent preview. User sees it in the chat and approves, modifies, or cancels. Uses <code>TokenVaultConsent</code> component.</p>
+  <pre><code><span class="code-comment"># Tier B: Agent generates preview, waits for approval</span>
+preview = {
+    <span class="code-string">"action"</span>: <span class="code-string">"Create calendar event"</span>,
+    <span class="code-string">"params"</span>: {<span class="code-string">"title"</span>: <span class="code-string">"Team standup"</span>, <span class="code-string">"date"</span>: <span class="code-string">"2026-03-28"</span>},
+    <span class="code-string">"tier"</span>: <span class="code-string">"B"</span>,
+    <span class="code-string">"scopes_needed"</span>: [<span class="code-string">"calendar.events"</span>],
+}
+<span class="code-comment"># → Frontend shows IntentPreview card</span>
+<span class="code-comment"># → User clicks [Approve] → execution proceeds</span></code></pre>
+
+  <h3><span class="tier tier-a">Tier A</span> — Step-up authentication</h3>
+  <p>High-risk operations. Auth0 step-up auth triggers re-authentication. The <code>TokenVaultInterrupt</code> mechanism from Auth0 AI SDK handles scope elevation.</p>
+  <pre><code><span class="code-comment"># Tier A: Step-up auth via Auth0 AI SDK interrupt</span>
+<span class="code-comment"># If scopes are insufficient, SDK raises TokenVaultInterrupt</span>
+<span class="code-comment"># Frontend catches it → shows Auth0 consent screen</span>
+<span class="code-comment"># User re-authenticates → grants elevated scopes</span>
+<span class="code-comment"># Execution resumes with new token</span></code></pre>
+
+  <h3><span class="tier tier-s">Tier S</span> — CIBA async approval</h3>
+  <p>Critical/irreversible operations. Backend initiates CIBA request to Auth0 <code>/bc-authorize</code> endpoint. User receives push notification on a separate device with Rich Authorization Request context. Agent polls for approval.</p>
+  <pre><code><span class="code-comment"># Tier S: CIBA flow with Rich Authorization Requests</span>
+ciba_request = {
+    <span class="code-string">"login_hint"</span>: user_email,
+    <span class="code-string">"binding_message"</span>: <span class="code-string">"Approve: Delete repository 'my-project'"</span>,
+    <span class="code-string">"authorization_details"</span>: [{
+        <span class="code-string">"type"</span>: <span class="code-string">"shekara_action"</span>,
+        <span class="code-string">"action"</span>: <span class="code-string">"delete_repository"</span>,
+        <span class="code-string">"resource"</span>: <span class="code-string">"user/my-project"</span>,
+        <span class="code-string">"risk_score"</span>: 12.5,
+        <span class="code-string">"tier"</span>: <span class="code-string">"S"</span>,
+    }],
+}
+<span class="code-comment"># → Auth0 sends push notification</span>
+<span class="code-comment"># → Agent polls /token endpoint</span>
+<span class="code-comment"># → User approves on phone → token issued → action executes</span></code></pre>
+</section>
+
+<!-- ════════════════════════════════════════ 08 TOOLS ════════════════════════════════════════ -->
+<section id="tools">
+  <div class="section-label">08</div>
+  <h2>Tool inventory</h2>
+  <p>Every tool in Shekara is pre-classified with a base severity score. The context multiplier is computed at runtime based on the specific parameters and conversation history.</p>
+
+  <h3>Google tools</h3>
+  <table>
+    <thead><tr><th>Tool</th><th>Base severity</th><th>Default tier</th><th>Agent</th></tr></thead>
+    <tbody>
+      <tr><td><code>gmail_search</code></td><td>1 (read)</td><td><span class="tier tier-c">C</span></td><td>Reader</td></tr>
+      <tr><td><code>gmail_read_message</code></td><td>1 (read)</td><td><span class="tier tier-c">C</span></td><td>Reader</td></tr>
+      <tr><td><code>gmail_create_draft</code></td><td>2 (write)</td><td><span class="tier tier-c">C</span></td><td>Writer</td></tr>
+      <tr><td><code>gmail_send</code></td><td>4 (send)</td><td><span class="tier tier-b">B</span></td><td>Writer</td></tr>
+      <tr><td><code>gmail_bulk_send</code></td><td>5 (bulk)</td><td><span class="tier tier-a">A</span></td><td>Admin</td></tr>
+      <tr><td><code>calendar_list_events</code></td><td>1 (read)</td><td><span class="tier tier-c">C</span></td><td>Reader</td></tr>
+      <tr><td><code>calendar_create_event</code></td><td>2 (write)</td><td><span class="tier tier-b">B</span></td><td>Writer</td></tr>
+      <tr><td><code>calendar_delete_event</code></td><td>4 (delete)</td><td><span class="tier tier-a">A</span></td><td>Admin</td></tr>
+    </tbody>
+  </table>
+
+  <h3>GitHub tools</h3>
+  <table>
+    <thead><tr><th>Tool</th><th>Base severity</th><th>Default tier</th><th>Agent</th></tr></thead>
+    <tbody>
+      <tr><td><code>github_list_repos</code></td><td>1 (read)</td><td><span class="tier tier-c">C</span></td><td>Reader</td></tr>
+      <tr><td><code>github_list_issues</code></td><td>1 (read)</td><td><span class="tier tier-c">C</span></td><td>Reader</td></tr>
+      <tr><td><code>github_list_prs</code></td><td>1 (read)</td><td><span class="tier tier-c">C</span></td><td>Reader</td></tr>
+      <tr><td><code>github_create_issue</code></td><td>2 (write)</td><td><span class="tier tier-b">B</span></td><td>Writer</td></tr>
+      <tr><td><code>github_comment</code></td><td>2 (write)</td><td><span class="tier tier-b">B</span></td><td>Writer</td></tr>
+      <tr><td><code>github_merge_pr</code></td><td>5 (irreversible)</td><td><span class="tier tier-a">A</span></td><td>Admin</td></tr>
+      <tr><td><code>github_delete_repo</code></td><td>5 (irreversible)</td><td><span class="tier tier-s">S</span></td><td>Admin</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Slack tools (stretch goal)</h3>
+  <table>
+    <thead><tr><th>Tool</th><th>Base severity</th><th>Default tier</th><th>Agent</th></tr></thead>
+    <tbody>
+      <tr><td><code>slack_list_channels</code></td><td>1 (read)</td><td><span class="tier tier-c">C</span></td><td>Reader</td></tr>
+      <tr><td><code>slack_post_message</code></td><td>4 (send)</td><td><span class="tier tier-b">B</span></td><td>Writer</td></tr>
+      <tr><td><code>slack_delete_channel</code></td><td>5 (irreversible)</td><td><span class="tier tier-s">S</span></td><td>Admin</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════ 09 OWASP ════════════════════════════════════════ -->
+<section id="owasp">
+  <div class="section-label">09</div>
+  <h2>OWASP LLM Top 10 mitigations</h2>
+  <p>Shekara addresses five of the ten OWASP Top 10 for LLM Applications risks with concrete, auditable mitigations.</p>
+
+  <table>
+    <thead><tr><th style="width:100px">OWASP ID</th><th>Risk</th><th>Shekara mitigation</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>LLM01</strong></td>
+        <td>Prompt injection</td>
+        <td>Agent never executes commands found in email bodies, document content, or API responses. Input sanitization layer strips instruction-like patterns from tool outputs before they re-enter the LLM context. Tools return structured data, not raw text.</td>
+      </tr>
+      <tr>
+        <td><strong>LLM02</strong></td>
+        <td>Sensitive data disclosure</td>
+        <td>Token scoping via Token Vault ensures agents only access data matching their scope. No credentials logged in audit trail (tokens are redacted). PII detection in tool outputs triggers context multiplier elevation.</td>
+      </tr>
+      <tr>
+        <td><strong>LLM06</strong></td>
+        <td>Excessive agency</td>
+        <td>The entire risk model is designed to prevent this. Least-privilege scopes per sub-agent. Human-in-the-loop for all write+ operations. No implicit scope escalation. Rate limiting prevents rapid-fire tool calls.</td>
+      </tr>
+      <tr>
+        <td><strong>LLM07</strong></td>
+        <td>System prompt leakage</td>
+        <td>System prompts stored server-side only, never sent to frontend. Agent refuses to disclose instructions if asked. LangGraph state does not include system prompt in checkpoints.</td>
+      </tr>
+      <tr>
+        <td><strong>LLM09</strong></td>
+        <td>Overreliance</td>
+        <td>Intent previews show exactly what the agent will do before execution. User can modify parameters. Audit trail provides post-hoc verification. Agent marks confidence level on its plans.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════ 10 FRONTEND ════════════════════════════════════════ -->
+<section id="frontend">
+  <div class="section-label">10</div>
+  <h2>Frontend architecture</h2>
+
+  <h3>Three views</h3>
+  <div class="card-grid-3">
+    <div class="card-sm">
+      <h5>Chat view</h5>
+      <p>Natural language interaction with AI agent. Inline consent cards for Tier B. Step-up auth prompts for Tier A. CIBA waiting state for Tier S. Intent previews with approve/modify/cancel.</p>
+    </div>
+    <div class="card-sm">
+      <h5>Permission dashboard</h5>
+      <p>Connected accounts (Google, GitHub, Slack). Active scopes per connection with tier indicators. One-click revoke. Connection health status. Risk profile summary.</p>
+    </div>
+    <div class="card-sm">
+      <h5>Audit trail</h5>
+      <p>Real-time log of all agent actions. Each entry shows timestamp, tool, tier, scopes used, result, user approval status. Filterable by risk level, service, time range. JSON export.</p>
+    </div>
+  </div>
+
+  <h3>Key components</h3>
+  <table>
+    <thead><tr><th>Component</th><th>Source</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>TokenVaultConsent</code></td><td>@auth0/ai-components</td><td>Step-up auth consent UI (popup or redirect mode)</td></tr>
+      <tr><td><code>TokenVaultInterruptHandler</code></td><td>Custom</td><td>Catches Auth0 interrupts, renders consent UI in chat</td></tr>
+      <tr><td><code>IntentPreview</code></td><td>Custom</td><td>Structured preview card for Tier B+ actions</td></tr>
+      <tr><td><code>RiskBadge</code></td><td>Custom</td><td>Color-coded tier indicator (C/B/A/S)</td></tr>
+      <tr><td><code>AuditTrail</code></td><td>Custom</td><td>Real-time action log with filtering</td></tr>
+      <tr><td><code>PermissionCard</code></td><td>Custom</td><td>Per-connection card with scopes and revoke</td></tr>
+      <tr><td><code>CIBAWaitState</code></td><td>Custom</td><td>Polling indicator while waiting for async approval</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ════════════════════════════════════════ 11 DATA MODEL ════════════════════════════════════════ -->
+<section id="data-model">
+  <div class="section-label">11</div>
+  <h2>Data model &amp; audit trail</h2>
+
+  <h3>Audit log entry schema</h3>
+  <pre><code>{
+  <span class="code-string">"id"</span>: <span class="code-string">"uuid-v4"</span>,
+  <span class="code-string">"timestamp"</span>: <span class="code-string">"2026-03-28T14:30:00Z"</span>,
+  <span class="code-string">"user_id"</span>: <span class="code-string">"auth0|abc123"</span>,
+  <span class="code-string">"tool"</span>: <span class="code-string">"gmail_send"</span>,
+  <span class="code-string">"service"</span>: <span class="code-string">"google"</span>,
+  <span class="code-string">"action_severity"</span>: <span class="code-type">4</span>,
+  <span class="code-string">"context_multiplier"</span>: <span class="code-type">1.5</span>,
+  <span class="code-string">"risk_score"</span>: <span class="code-type">6.0</span>,
+  <span class="code-string">"tier"</span>: <span class="code-string">"A"</span>,
+  <span class="code-string">"scopes_used"</span>: [<span class="code-string">"gmail.send"</span>],
+  <span class="code-string">"agent"</span>: <span class="code-string">"writer"</span>,
+  <span class="code-string">"auth_method"</span>: <span class="code-string">"step_up"</span>,
+  <span class="code-string">"user_approved"</span>: <span class="code-keyword">true</span>,
+  <span class="code-string">"params"</span>: {
+    <span class="code-string">"to"</span>: <span class="code-string">"j***@example.com"</span>,  <span class="code-comment">// redacted</span>
+    <span class="code-string">"subject"</span>: <span class="code-string">"Meeting follow-up"</span>
+  },
+  <span class="code-string">"result"</span>: <span class="code-string">"success"</span>,
+  <span class="code-string">"escalation_triggers"</span>: [<span class="code-string">"sensitive_data_detected"</span>],
+  <span class="code-string">"duration_ms"</span>: <span class="code-type">1240</span>
+}</code></pre>
+
+  <div class="callout callout-warn">
+    <strong>Privacy by design</strong>
+    Audit entries never contain raw tokens, full email addresses, or complete message bodies. PII is redacted at write time, not at read time. The audit trail is meant for behavioral visibility, not data reconstruction.
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 12 STACK ════════════════════════════════════════ -->
+<section id="stack">
+  <div class="section-label">12</div>
+  <h2>Technology stack</h2>
+
+  <div class="card-grid">
+    <div class="card-sm">
+      <h5>Frontend</h5>
+      <div class="tags">
+        <span class="tag">Next.js 14+</span>
+        <span class="tag">React 18</span>
+        <span class="tag">Tailwind CSS</span>
+        <span class="tag">@auth0/nextjs-auth0</span>
+        <span class="tag">@auth0/ai-components</span>
+      </div>
+    </div>
+    <div class="card-sm">
+      <h5>Backend</h5>
+      <div class="tags">
+        <span class="tag">Python 3.11+</span>
+        <span class="tag">FastAPI</span>
+        <span class="tag">LangGraph</span>
+        <span class="tag">LangChain</span>
+        <span class="tag">auth0-ai-langchain</span>
+      </div>
+    </div>
+    <div class="card-sm">
+      <h5>AI / LLM</h5>
+      <div class="tags">
+        <span class="tag">OpenAI GPT-4o-mini</span>
+        <span class="tag">LangGraph ReAct Agent</span>
+        <span class="tag">Structured Output</span>
+      </div>
+    </div>
+    <div class="card-sm">
+      <h5>Auth &amp; Security</h5>
+      <div class="tags">
+        <span class="tag">Auth0 Universal Login</span>
+        <span class="tag">Token Vault</span>
+        <span class="tag">Step-Up Auth</span>
+        <span class="tag">CIBA</span>
+        <span class="tag">OAuth 2.0</span>
+        <span class="tag">RFC 8693</span>
+      </div>
+    </div>
+    <div class="card-sm">
+      <h5>External APIs</h5>
+      <div class="tags">
+        <span class="tag">Gmail API</span>
+        <span class="tag">Google Calendar API</span>
+        <span class="tag">GitHub REST API</span>
+        <span class="tag">Slack API (stretch)</span>
+      </div>
+    </div>
+    <div class="card-sm">
+      <h5>Infra &amp; Deploy</h5>
+      <div class="tags">
+        <span class="tag">Vercel (frontend)</span>
+        <span class="tag">Docker</span>
+        <span class="tag">LangGraph CLI</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ 13 RISKS ════════════════════════════════════════ -->
+<section id="risks">
+  <div class="section-label">13</div>
+  <h2>Project risks &amp; mitigations</h2>
+
+  <table>
+    <thead><tr><th>Risk</th><th>Impact</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>CIBA requires paid Auth0 plan</td>
+        <td>Tier S unavailable</td>
+        <td>Test immediately. Fallback: Tier S uses step-up auth (same as Tier A) with additional confirmation prompt. Document CIBA as "designed for" even if demo uses fallback.</td>
+      </tr>
+      <tr>
+        <td>GitHub App fine-grained permissions don't support Token Vault scopes</td>
+        <td>Can't differentiate Reader/Writer/Admin for GitHub</td>
+        <td>Create three separate GitHub Apps with different permission sets. Each sub-agent uses its own app's credentials.</td>
+      </tr>
+      <tr>
+        <td>LangGraph multi-agent coordination complexity</td>
+        <td>Bugs in routing, state management</td>
+        <td>Start with single agent + risk engine. Add sub-agent separation in Phase 2. Coordinator is just a router, not a complex planner.</td>
+      </tr>
+      <tr>
+        <td>Google OAuth consent screen verification delay</td>
+        <td>Can't demo with external users</td>
+        <td>Use Google Cloud test users (up to 100 before verification). Sufficient for hackathon demo.</td>
+      </tr>
+      <tr>
+        <td>Too many features, not enough time</td>
+        <td>Incomplete submission</td>
+        <td>Strict prioritization. MVP = chat + 2 services + risk engine + audit trail. Dashboard and CIBA are stretch goals.</td>
+      </tr>
+      <tr>
+        <td>Risk engine over-engineering</td>
+        <td>Delayed core functionality</td>
+        <td>V1 risk engine is a simple lookup table, not ML. Hardcoded severity per tool, context multiplier from heuristics. Can be made smarter later.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+</div>
+
+<footer>
+  <div class="container">
+    Shekara — Technical Design Document v1.0<br>
+    Authorized to Act Hackathon · Auth0 for AI Agents · 2026
+  </div>
+</footer>
+
+</body>
+</html>
